@@ -1,0 +1,14 @@
+/* minimal — monochrome, hairlines, no chroma accent. For memos, briefs and
+   anything that should look like ink on paper. */
+:root {
+  --accent: #111111;
+  --ink: #000000;
+  --text: #1f1f1f;
+  --sub: #3d3d3d;
+  --muted: #767676;
+  --faint: #e3e3e3;
+  --rule: #dcdcdc;
+  --surface: #f7f7f7;
+  --surface-2: #f7f7f7;
+  --leading: 1.9;
+}

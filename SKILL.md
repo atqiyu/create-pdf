@@ -5,9 +5,10 @@ description: Author a high-quality, print-ready PDF document by writing HTML + C
 
 # create-pdf
 
-Write the document as **HTML parts + one stylesheet**, then print it with Chrome.
-The result is a flowing A4 document with automatic numbering, a real table of
-contents with page numbers, running heads, page numbers and PDF bookmarks.
+Write the document as **HTML parts**, then print it with headless Chrome using a
+**layout profile** (`report` or `sheet`) and an optional **theme**. The result is
+a paginated PDF with automatic numbering, a real table of contents, running
+heads, page numbers and PDF bookmarks.
 
 This skill is for **flowing documents** (text that paginates itself). For
 slide-like fixed layouts — one designed page per screen — use `pptx-to-handout`
@@ -18,12 +19,15 @@ instead.
 ```bash
 SKILL=~/.agents/skills/create-pdf
 
-# scaffold a new document (cover + 2 empty chapters + theme.css)
+# flowing document: cover + 2 empty chapters
 python $SKILL/scripts/scaffold.py my-doc --title "项目名称"
 
-# build: headings numbered, TOC filled, heads/footers stamped, bookmarks written
+# one-pager: no cover, no contents, no page-level furniture
+python $SKILL/scripts/scaffold.py my-sheet --profile sheet --title "姓名/标题"
+
+# build (profile and theme are optional; report + institutional are the defaults)
 python $SKILL/scripts/build.py --dir my-doc --out my-doc/out/doc.pdf \
-    --title "项目名称" --author "作者/单位"
+    --profile report --title "项目名称" --author "作者/单位"
 
 # gate the result
 python $SKILL/scripts/qa_check.py --pdf my-doc/out/doc.pdf --dpi 150
@@ -31,12 +35,37 @@ python $SKILL/scripts/qa_check.py --pdf my-doc/out/doc.pdf --dpi 150
 
 Requires Python 3.9+, Node 16+, Chrome or Edge. `pip install pymupdf`.
 
+## Profiles
+
+| Profile | For | What it gives you |
+|---|---|---|
+| `report` (default) | 报告、方案、论文、白皮书、政策文件 | typographic cover, contents with page numbers, chapters opening a new page, running heads |
+| `sheet` | 简历、纪要、单页说明、摘要页 | one-page density, no cover/contents/furniture, rule under the title, no visible numbering |
+
+Pick by document **shape**, not by taste:
+
+- several chapters that each deserve a fresh page → `report`
+- one page, read at a glance, no chapters → `sheet`
+- unclear → `report`
+
+## Themes
+
+`--theme institutional` (default blue) · `academic` (crimson, wider leading) ·
+`minimal` (monochrome). A theme only sets tokens — `--accent`, `--ink`,
+`--text`, `--muted`, `--faint`, `--surface`, `--font-sans`, `--leading` — so it
+never changes structure. A document's own `theme.css` loads last and wins.
+
+Pick a theme only when the user asks for a tone ("学术一点" → `academic`,
+"简单黑白" → `minimal`). Do not ask "which style would you like?".
+
 ## How it works
 
 ```
 parts/p00-cover.html          optional, detected by class="cover"
 parts/p01-….html …            body: h1 = chapter, h2/h3 = sections
         │
+        ├─ styles: base.css → profiles/<p>/profile.css → theme → theme.css
+        ├─ geometry: @page + --body-pt/--h*-pt injected from profile.json
         ├─ number_headings()  injects <span class="secno">1.2</span> + ids
         ├─ pass 1 → draft.pdf → locate every heading by (text, font size)
         ├─ pass 2 → real TOC page numbers → final PDF
@@ -54,7 +83,7 @@ CSS counters).
 Write one file per chapter in `parts/`, plain semantic HTML:
 
 ```html
-<h1>项目背景与目标</h1>            <!-- chapter: starts a new page, auto "1" -->
+<h1>项目背景与目标</h1>            <!-- chapter: starts a new page (report), auto "1" -->
 <p class="lead">这一章要回答什么。</p>
 
 <h2>现状与问题</h2>                 <!-- auto "1.1" -->
@@ -86,21 +115,27 @@ Rules that keep the output clean:
   `width`/`height` attributes matching the viewBox.
 - Tables: use `<thead>`; long tables then repeat their header across pages.
 - Math: `$…$` inline, `$$…$$` display. Pre-rendered by KaTeX at build time.
-- Colour and type: don't inline styles; change tokens in `theme.css`.
+- Colour and type: don't inline styles; change tokens in `theme.css`. Style
+  loads in the order base → profile → theme → `theme.css`, so the document
+  always wins.
 
 Full component reference: `references/components.md`.
+Adding a profile or a theme: `references/profiles.md`.
 
 ## Quality bar (checked by qa_check.py)
 
 | Check | Pass condition |
 |---|---|
-| Scale | body text measures exactly 10.5 pt (a ratio ≠ 1 means something is wider than the text block) |
+| Scale | body text measures the profile's size (10.5 pt in both shipped profiles); a ratio ≠ 1 means something is wider than the text block |
 | TOC | no `··` placeholders left — every entry has a page number |
 | Split headings | no heading is the last line of a page |
 | Empty pages | no body page under ~90 characters |
-| Geometry | every page is 595.28 × 841.89 pt (A4) |
+| Geometry | every page matches the profile's paper size (A4 in both) |
 | Fonts | no Type3 glyphs; Chinese embedded as TrueType |
 | Renders | one PNG per page for visual review |
+
+QA reads the profile back from the PDF metadata; pass `--profile` to override it
+(for documents built with `--no-stamp`).
 
 Then read the PNGs yourself: look for a page that is 90 % empty, a figure that
 floats far from its caption, a table split across pages without a repeated
@@ -108,16 +143,18 @@ header, and any paragraph whose last line is a single character.
 
 ## Debugging
 
-- `--debug` paints headings that land at the page edge and leaves the draft HTML
-  (`draft.html`) in the document folder.
+- `--debug` paints headings that land at the page edge; combine it with `--keep`
+  to inspect the draft HTML (`draft.src.html`).
 - `--keep` keeps the two-pass intermediates.
 - If every page looks 0.8× too small, some element is wider than the text block:
   Chrome shrinks the whole document to fit. See `references/pitfalls.md` §1.
 
 ## Limitations (by design)
 
-- A4 portrait, CJK-first. Letter or landscape needs edits in `assets/base.css`
-  and the constants at the top of `scripts/build.py`.
+- Paper size, margins and the type scale live in `profiles/<name>/profile.json`.
+  Both shipped profiles are A4 portrait and CJK-first. Landscape or A5 needs a
+  new profile; mirrored (book) margins need a different print strategy because
+  Chrome does not support `@page :left/:right`.
 - No footnote-at-page-bottom (Chrome lacks `float: footnote`) — use endnotes
   (`.refs`) or bracketed citations.
 - No cross-references like "见第 12 页" (needs `target-counter`); write the

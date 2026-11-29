@@ -1,0 +1,20 @@
+{
+  "name": "sheet",
+  "label": "一页纸 / 简历 / 纪要",
+  "page": {
+    "width_mm": 210,
+    "height_mm": 297,
+    "margin_top_mm": 20,
+    "margin_side_mm": 20,
+    "margin_bottom_mm": 18
+  },
+  "type": {
+    "body_pt": 10.5,
+    "h1_pt": 17.0,
+    "h2_pt": 13.0,
+    "h3_pt": 11.5
+  },
+  "toc": false,
+  "stamp": false,
+  "empty_page_min_chars": 90
+}

@@ -1,0 +1,27 @@
+/* ==========================================================================
+   profile: sheet
+   One-pager — 简历、会议纪要、单页说明、摘要页。No cover, no contents, no
+   forced page break: the document is meant to be read at a glance and, when
+   it fits, to occupy a single page.
+
+   Section numbers are hidden: a one-pager reads better as plain headings.
+   The build still numbers them internally (anchors, bookmarks); if you need
+   visible numbering, use the report profile instead.
+   ========================================================================== */
+
+body { line-height: 1.8; text-align: left; }
+
+h1 {
+  font-size: var(--h1-pt, 17pt); line-height: 1.35; margin: 0 0 3.5mm; font-weight: 700;
+  padding-bottom: 2.2mm; border-bottom: .8pt solid var(--accent);
+}
+h2 {
+  font-size: var(--h2-pt, 13pt); line-height: 1.4; margin: 5.5mm 0 2mm; font-weight: 700;
+  padding-left: 3mm; border-left: 1mm solid var(--accent);
+}
+h3 { font-size: var(--h3-pt, 11.5pt); margin: 4mm 0 1.5mm; font-weight: 700; }
+h1 .secno, h2 .secno, h3 .secno { display: none; }
+
+p { margin-bottom: 1.9mm; }
+p.lead { font-size: 10.8pt; line-height: 1.8; margin-bottom: 3.5mm; }
+.figure, .table-wrap { margin: 4mm 0 4.5mm; }

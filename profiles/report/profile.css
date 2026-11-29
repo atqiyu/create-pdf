@@ -1,0 +1,55 @@
+/* ==========================================================================
+   profile: report
+   A4 flowing document — typographic cover, contents, numbered chapters that
+   open on a new page, sections and subsections.
+   Page geometry and the type scale come from profile.json (injected by
+   build.py as @page and --h*-pt), so this file only carries structure.
+   ========================================================================== */
+
+/* ---------- cover -------------------------------------------------------- */
+.cover {
+  /* stays inside the text block: Chrome scales the whole document if any
+     page overflows the printable width, so no full-bleed cover.
+     min-height, not height: the text block is 251 mm tall, so a fixed 251 mm
+     box has no slack and a long title pushes the meta block to page 2. */
+  min-height: 240mm; padding: 6mm 0 0;
+  break-after: page;
+  display: flex; flex-direction: column;
+}
+.cover .eyebrow { font-size: 8pt; letter-spacing: .28em; color: var(--muted); text-transform: uppercase; }
+.cover .rule { width: 28mm; height: 1mm; background: var(--accent); margin: 9mm 0 12mm; }
+.cover h1 { break-before: avoid; page-break-before: avoid; border-bottom: none; padding-bottom: 0; font-size: 31pt; line-height: 1.35; margin: 0; color: var(--ink); font-weight: 700; letter-spacing: .01em; }
+.cover .sub { font-size: 14pt; color: var(--sub); margin-top: 7mm; line-height: 1.7; font-weight: 400; }
+.cover .abstract { font-size: 9.5pt; color: var(--sub); line-height: 2; margin-top: 14mm;
+  padding-left: 5mm; border-left: 1.2mm solid var(--faint); max-width: 140mm; }
+.cover .spacer { flex: 1; }
+.cover .meta { border-top: .5pt solid var(--faint); padding-top: 5mm; font-size: 9pt; color: var(--muted); line-height: 2; }
+.cover .meta b { color: var(--text); font-weight: 600; }
+.cover .meta .row { display: flex; gap: 8mm; }
+.cover .org { font-size: 10pt; color: var(--accent); letter-spacing: .06em; margin-top: 4mm; }
+
+/* ---------- contents ----------------------------------------------------- */
+.toc { break-after: page; }
+.toc h2 { break-before: avoid; }
+.toc-title { font-size: 20pt; margin: 0 0 8mm; color: var(--ink); }
+.toc-title::after { content: ""; display: block; width: 18mm; height: .8mm; background: var(--accent); margin-top: 3mm; }
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { display: flex; align-items: baseline; gap: 2mm; padding: 1.7mm 0;
+  border-bottom: .3pt dotted var(--faint); font-size: 10pt; }
+.toc li.lvl3 { padding-left: 9mm; font-size: 9.2pt; color: var(--muted); border-bottom: none; }
+.toc .t { color: var(--ink); }
+.toc .d { flex: 1; }
+.toc .p { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; min-width: 8mm; text-align: right; }
+.toc li.lvl3 .p { font-weight: 400; color: var(--muted); }
+
+/* ---------- headings ----------------------------------------------------- */
+h1 {
+  break-before: page; page-break-before: always;
+  font-size: var(--h1-pt, 21pt); line-height: 1.4; margin: 0 0 7mm; font-weight: 700;
+  padding-bottom: 3.5mm; border-bottom: .8pt solid var(--accent);
+}
+h1 .secno { color: var(--accent); font-weight: 600; margin-right: 3mm; font-size: var(--h1-pt, 21pt); }
+h2 { font-size: var(--h2-pt, 15.5pt); margin: 9mm 0 3mm; font-weight: 700; line-height: 1.5; }
+h2 .secno { color: var(--accent); margin-right: 2.4mm; font-weight: 600; }
+h3 { font-size: var(--h3-pt, 11.5pt); margin: 6mm 0 2mm; font-weight: 700; }
+h3 .secno { color: var(--muted); margin-right: 2mm; font-weight: 600; }

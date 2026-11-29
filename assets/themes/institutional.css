@@ -1,0 +1,12 @@
+/* institutional — the default: calm blue, generous leading.
+   A theme only touches tokens; structure and type scale belong to the profile. */
+:root {
+  --accent: #0f4c81;
+  --ink: #14181f;
+  --text: #2c313a;
+  --sub: #4a5568;
+  --muted: #6b7484;
+  --faint: #d7dee8;
+  --surface: #f4f7fb;
+  --leading: 1.95;
+}

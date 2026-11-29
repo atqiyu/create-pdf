@@ -1,0 +1,20 @@
+{
+  "name": "report",
+  "label": "A4 报告 / 方案 / 论文型文档",
+  "page": {
+    "width_mm": 210,
+    "height_mm": 297,
+    "margin_top_mm": 24,
+    "margin_side_mm": 21,
+    "margin_bottom_mm": 22
+  },
+  "type": {
+    "body_pt": 10.5,
+    "h1_pt": 21.0,
+    "h2_pt": 15.5,
+    "h3_pt": 11.5
+  },
+  "toc": true,
+  "stamp": true,
+  "empty_page_min_chars": 90
+}

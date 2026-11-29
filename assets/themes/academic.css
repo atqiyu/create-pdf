@@ -1,0 +1,12 @@
+/* academic — sober crimson, warmer paper, slightly wider leading.
+   For papers, theses and research reports. */
+:root {
+  --accent: #8c2f39;
+  --ink: #1a1a1a;
+  --text: #222222;
+  --sub: #3f3f3f;
+  --muted: #6f6a66;
+  --faint: #ded8d2;
+  --surface: #faf7f4;
+  --leading: 2.0;
+}

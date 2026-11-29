@@ -3,12 +3,16 @@
 Everything below is already styled by `assets/base.css`. Copy the snippets into
 `parts/*.html`; override tokens in the document's `theme.css`.
 
+Profiles differ in two visible ways: `report` starts a new page at every `h1`
+and shows `1` / `1.1` numbering; `sheet` keeps the title rule but drops the page
+breaks and hides the numbers. Everything else behaves the same.
+
 ## Page & text
 
 | Element | What it does |
 |---|---|
-| `.cover` | typographic cover, one per document, detected as the first part |
-| `h1` | chapter: `break-before: page`, auto number `1`, rule under |
+| `.cover` | typographic cover, one per document, detected as the first part (report) |
+| `h1` | chapter: auto number `1`; `report` also starts a new page and rules under it |
 | `h2` / `h3` | sections, auto `1.1` / `1.1.1` |
 | `h4` | unnumbered sub-sub head, for a single paragraph's label |
 | `p.lead` | opening paragraph of a chapter, slightly larger |
@@ -16,6 +20,10 @@ Everything below is already styled by `assets/base.css`. Copy the snippets into
 | `.muted` | secondary grey text |
 | `hr` | section separator |
 | `ul.tight` / `ol.tight` | list without paragraph spacing |
+
+Add `data-toc-skip` to a heading to keep it unnumbered and out of the contents
+(`<h1 data-toc-skip>前言</h1>`) — for forewords and appendix openers that should
+not count as chapters.
 
 ## Cover
 
